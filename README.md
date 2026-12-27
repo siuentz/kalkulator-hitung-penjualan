@@ -1,5 +1,5 @@
 # kalkulator-hitung-penjualan
-Aplikasi untuk memudahkan menghitung penjualan
+Aplikasi hasil dari AI untuk memudahkan menghitung penjualan
 dengan beberapa fitur: 
 * penawaran
 * invoice
