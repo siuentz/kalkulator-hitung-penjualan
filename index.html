@@ -1,27 +1,26 @@
-
-
-
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kalkulator Bisnis V10</title>
+    <meta name="description" content="Kalkulator bisnis: hitung penjualan, profit, buat penawaran & invoice, ekspor CSV.">
+    <title>Kalkulator Bisnis V11</title>
     <style>
         /* --- Gaya Dasar (Layar Utama) --- */
         body { font-family: sans-serif; padding: 20px; max-width: 650px; margin: auto; background-color: #f0f2f5; color: #333;}
         .form-group { margin-bottom: 12px; }
         label { display: block; margin-bottom: 5px; font-size: 0.9em; font-weight: bold; color: #555;}
-        input[type="text"], input[type="number"], input[type="date"] { 
-            width: 100%; padding: 12px; box-sizing: border-box; 
-            border: 1px solid #ccc; border-radius: 6px; font-size: 16px; 
+        input[type="text"], input[type="number"], input[type="date"], textarea {
+            width: 100%; padding: 12px; box-sizing: border-box;
+            border: 1px solid #ccc; border-radius: 6px; font-size: 16px;
+            font-family: inherit;
         }
-        
+        textarea { resize: vertical; min-height: 70px; }
+
         .header-card, .item-card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
         .item-card { border: 1px solid #e1e4e8; }
         .item-card h4 { margin-top: 0; margin-bottom: 15px; border-bottom: 2px solid #f0f2f5; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center;}
-        
+
         .btn { padding: 12px 15px; cursor: pointer; border: none; border-radius: 6px; font-weight: bold; font-size: 15px; width: 100%; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; gap: 8px; text-align: center;}
         .btn-primary { background-color: #0d6efd; color: white; }
         .btn-danger { background-color: #dc3545; color: white; width: auto; padding: 6px 12px; font-size: 14px; border-radius: 4px;}
@@ -33,71 +32,98 @@
         .btn-outline { background-color: white; border: 2px solid #0dcaf0; color: #000; }
         .btn-invoice { background-color: #fd7e14; color: white; }
         .btn-outline-invoice { background-color: white; border: 2px solid #fd7e14; color: #000; }
-        
+        .btn-outline-danger { background-color: white; border: 2px solid #dc3545; color: #dc3545; }
+
         .result-text { font-size: 1.1em; margin-top: 5px; font-weight: bold;}
         .profit-text { color: #198754; }
         .hidden { display: none !important; }
         .grand-total-box { background: #212529; color: white; padding: 20px; border-radius: 8px; margin-top: 20px; margin-bottom: 20px; text-align: right; box-shadow: 0 4px 6px rgba(0,0,0,0.2);}
         .grand-total-box h3 { margin: 0; font-size: 1.5em; color: #ffc107;}
         .grand-total-box h5 { margin: 0 0 8px 0; font-weight: normal; color: #adb5bd;}
-        
+
         .input-persen { width: 80px !important; padding: 6px !important; text-align: center; border-radius: 4px; border: 1px solid #ccc; font-weight: bold; background: #fff; color: #000; display: inline-block;}
         .action-buttons { display: flex; gap: 10px; }
         .action-buttons .btn { margin-bottom: 0; font-size: 14px;}
+        .hint-text { font-size: 0.85em; color: #6c757d; margin: 8px 0 0 0; }
+
         /* --- Gaya Area Preview / Laporan --- */
         #previewArea { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); min-height: 80vh; }
         .preview-header { text-align: center; border-bottom: 3px solid #333; margin-bottom: 20px; padding-bottom: 10px; }
         .preview-header h2 { margin: 0; color: #333; text-transform: uppercase; letter-spacing: 2px; font-size: 28px;}
-        
+
         .preview-info-container { display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 15px; }
         .preview-info-box { width: 48%; }
-        
+
+        #tempatTabelPreview { overflow-x: auto; }
         .preview-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;}
         .preview-table th, .preview-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
         .preview-table th { background-color: #f8f9fa; font-weight: bold; }
         .preview-table .text-right { text-align: right; }
         .preview-table .text-center { text-align: center; }
-        
+
+        .preview-notes { margin-top: 30px; padding: 12px 15px; background: #f8f9fa; border-left: 4px solid #0d6efd; border-radius: 4px; font-size: 14px; white-space: pre-line; }
+        .preview-notes strong { display: block; margin-bottom: 4px; }
+
         .preview-total { margin-top: 20px; display: flex; justify-content: flex-end; }
         .preview-total table { width: 350px; font-size: 16px; font-weight: bold; border-collapse: collapse;}
         .preview-total td { padding: 10px; border-bottom: 1px solid #ddd;}
-        .preview-total .highlight { background-color: #f0f2f5; color: #d9534f;}
+        .preview-total .highlight { background-color: #f0f2f5; color: #d9534f; }
+
+        .preview-empty { text-align: center; color: #777; padding: 25px 0; }
+
+        @media (max-width: 520px) {
+            .preview-info-container { flex-direction: column; gap: 12px; }
+            .preview-info-box { width: 100% !important; }
+            .preview-info-box:last-child { border-left: none !important; padding-left: 0 !important; text-align: left !important; }
+            #previewArea { padding: 15px; }
+            .preview-total table { width: 100%; }
+        }
+
         @media print {
             body { background-color: white; padding: 0; margin: 0; max-width: 100%; }
             #mainEditor, .no-print { display: none !important; }
             #previewArea { box-shadow: none; padding: 0; width: 100%; border: none;}
+            * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
 <body>
     <div id="mainEditor">
-        <h2 style="text-align: center;">Kalkulator Bisnis V10</h2>
+        <h2 style="text-align: center;">Kalkulator Bisnis V11</h2>
         <div class="header-card">
             <h4 style="margin-top: 0; color: #0d6efd;">Identitas Perusahaan Anda</h4>
             <div style="display: flex; gap: 10px;">
                 <div class="form-group" style="flex: 2;">
-                    <label>Nama Perusahaan / Bisnis:</label>
+                    <label for="perusahaan">Nama Perusahaan / Bisnis:</label>
                     <input type="text" id="perusahaan" value="ECOM" placeholder="Contoh: Toko Maju Jaya">
                 </div>
                 <div class="form-group" style="flex: 1;">
-                    <label>Kota:</label>
+                    <label for="kota">Kota:</label>
                     <input type="text" id="kota" value="Pontianak" placeholder="Contoh: Jakarta">
                 </div>
             </div>
-            
+
             <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
             <h4 style="margin-top: 0; color: #198754;">Informasi Dokumen & Klien</h4>
             <div class="form-group">
-                <label>Nama Klien / Instansi Tujuan:</label>
+                <label for="nama">Nama Klien / Instansi Tujuan:</label>
                 <input type="text" id="nama" placeholder="Masukkan nama klien">
             </div>
             <div class="form-group">
-                <label>Perihal / Judul Proyek:</label>
+                <label for="judul">Perihal / Judul Proyek:</label>
                 <input type="text" id="judul" placeholder="Contoh: Instalasi Jaringan CCTV">
             </div>
             <div class="form-group">
-                <label>Tanggal Dokumen:</label>
+                <label for="nomorDok">No. Dokumen / Referensi (opsional):</label>
+                <input type="text" id="nomorDok" placeholder="Contoh: INV-2026-001 / PEN-2026-001">
+            </div>
+            <div class="form-group">
+                <label for="tanggal">Tanggal Dokumen:</label>
                 <input type="date" id="tanggal">
+            </div>
+            <div class="form-group">
+                <label for="catatan">Catatan / Info Pembayaran (opsional):</label>
+                <textarea id="catatan" placeholder="Contoh: Pembayaran ke BCA 1234567890 a.n. Nama Anda"></textarea>
             </div>
         </div>
         <button class="btn btn-secondary" onclick="toggleProfit()">👁️ Tampilkan/Sembunyikan Kolom Profit Detail</button>
@@ -105,21 +131,22 @@
         <button class="btn btn-primary" onclick="tambahItem()">+ Tambah Item Barang / Jasa</button>
         <div class="grand-total-box">
             <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #444; padding-bottom: 15px;">
-                <label style="color: #fff; margin: 0 10px 0 0; font-size: 1.1em;">Profit Tambahan Akhir (%):</label>
+                <label for="inputGlobalProfit" style="color: #fff; margin: 0 10px 0 0; font-size: 1.1em;">Profit Tambahan Akhir (%):</label>
                 <input type="number" id="inputGlobalProfit" class="input-persen" value="0" min="0" oninput="hitungGrandTotal()">
             </div>
-            
+
             <h5 class="col-profit">Total Profit per Item: Rp <span id="grandTotalProfit">0</span></h5>
+            <h5 class="col-profit" style="color: #8bc34a;">Total Potensi Profit (Item + Global): Rp <span id="totalPotensiProfit">0</span></h5>
             <h5>Subtotal Item Asli: Rp <span id="subTotalAkhir">0</span></h5>
             <h5 style="color: #0dcaf0;">+ Markup Global (<span id="valGlobalProfitPersen">0</span>%): Rp <span id="valGlobalProfitNominal">0</span></h5>
-            
+
             <h3 style="margin-top: 15px; border-top: 1px solid #444; padding-top: 15px;">GRAND TOTAL: Rp <span id="grandTotal">0</span></h3>
         </div>
         <div style="background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
             <h3 style="margin-top: 0; margin-bottom: 15px; text-align: center;">Cetak Dokumen</h3>
-            
+
             <button class="btn btn-dark" onclick="buatPreview('internal')" style="margin-bottom: 20px;">📄 Laporan Internal (Detail Arsip Pribadi)</button>
-            
+
             <p style="margin: 0 0 8px 0; font-weight: bold; color: #0d6efd;">1. PENAWARAN HARGA (Quotation)</p>
             <div class="action-buttons" style="margin-bottom: 20px;">
                 <button class="btn btn-info" onclick="buatPreview('penawaran_sembunyi')" style="flex: 1;">🤝 Penawaran<br><small>(Hanya Grand Total)</small></button>
@@ -135,8 +162,10 @@
         <div class="action-buttons">
             <button class="btn btn-success" onclick="exportKeCSV()" style="flex: 1;">💾 Save Data (CSV)</button>
             <button class="btn btn-warning" onclick="document.getElementById('fileUpload').click()" style="flex: 1;">📂 Load Data (CSV)</button>
-            <input type="file" id="fileUpload" accept=".csv" style="display: none;" onchange="importCSV(event)">
+            <input type="file" id="fileUpload" accept=".csv,text/csv" style="display: none;" onchange="importCSV(event)">
         </div>
+        <button class="btn btn-outline-danger" style="margin-top: 10px;" onclick="resetSemua()">🗑️ Reset Semua Data</button>
+        <p class="hint-text">💡 Draft tersimpan otomatis di browser ini — aman saat halaman di-refresh.</p>
         <br><br>
     </div>
     <div id="previewArea" class="hidden">
@@ -152,6 +181,7 @@
                 <p style="margin:0 0 5px 0; color:#555;">Kepada Yth:</p>
                 <h3 style="margin:0 0 5px 0; color:#000;" id="prevNama">-</h3>
                 <p style="margin:0;">Perihal: <strong id="prevJudul">-</strong></p>
+                <p style="margin:5px 0 0 0;" id="prevNomorWrap" class="hidden">No. Dokumen: <strong id="prevNomor">-</strong></p>
             </div>
             <div class="preview-info-box" style="text-align: right; border-left: 2px solid #eee; padding-left: 15px;">
                 <p style="margin:0 0 5px 0; color:#555;">Diterbitkan Oleh:</p>
@@ -164,7 +194,12 @@
             <table id="tabelTotalPreview">
             </table>
         </div>
-        
+
+        <div id="prevCatatanWrap" class="preview-notes hidden">
+            <strong>Catatan:</strong>
+            <div id="prevCatatan"></div>
+        </div>
+
         <div style="margin-top: 60px; text-align: right; font-size: 15px;">
             <p style="margin:0;"><span id="prevKotaBawah"></span>, <span id="prevTanggalBawah"></span></p>
             <p style="margin:0 0 80px 0;">Hormat Kami,</p>
@@ -172,8 +207,20 @@
         </div>
     </div>
     <script>
+        const STORAGE_KEY = 'kalkulatorBisnisDraftV11';
         let profitTampil = true;
         let urutanItem = 0;
+
+        /* --- Utilitas --- */
+        const PETA_ESCAPE = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+        function escapeHtml(str) {
+            return String(str == null ? '' : str).replace(/[&<>"']/g, ch => PETA_ESCAPE[ch]);
+        }
+        function tanggalHariIni() {
+            const d = new Date();
+            const lokal = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+            return lokal.toISOString().slice(0, 10);
+        }
         function formatInputUang(input) {
             let val = input.value.replace(/[^0-9]/g, '');
             if (val !== '') {
@@ -187,20 +234,25 @@
             return parseFloat(str.toString().replace(/[^0-9]/g, '')) || 0;
         }
         function formatRupiah(angka) {
-            return parseFloat(angka).toLocaleString('id-ID');
+            const n = Number(angka);
+            if (!isFinite(n)) return '0';
+            return Math.round(n).toLocaleString('id-ID');
         }
+
+        /* --- Perhitungan --- */
         function hitungItem(elemen) {
             let card = elemen.closest('.item-card');
             let qty = parseFloat(card.querySelector('.qty').value) || 0;
-            
+            if (qty < 0) qty = 0;
+
             let modal = unformatUang(card.querySelector('.modal').value);
             let hargaJual = unformatUang(card.querySelector('.harga_jual').value);
             let profit = (hargaJual - modal) * qty;
             let total = hargaJual * qty;
             card.querySelector('.profit-val').innerText = formatRupiah(profit);
             card.querySelector('.total-val').innerText = formatRupiah(total);
-            card.dataset.profit = profit; 
-            card.dataset.total = total;   
+            card.dataset.profit = profit;
+            card.dataset.total = total;
             hitungGrandTotal();
         }
         function hitungGrandTotal() {
@@ -211,16 +263,20 @@
                 grandProfitItem += parseFloat(card.dataset.profit) || 0;
             });
             let globalProfitPersen = parseFloat(document.getElementById('inputGlobalProfit').value) || 0;
-            let globalProfitNominal = subTotal * (globalProfitPersen / 100);
+            if (globalProfitPersen < 0) globalProfitPersen = 0;
+            let globalProfitNominal = Math.round(subTotal * (globalProfitPersen / 100));
             let finalGrandTotal = subTotal + globalProfitNominal;
             document.getElementById('grandTotalProfit').innerText = formatRupiah(grandProfitItem);
+            document.getElementById('totalPotensiProfit').innerText = formatRupiah(grandProfitItem + globalProfitNominal);
             document.getElementById('subTotalAkhir').innerText = formatRupiah(subTotal);
-            
+
             document.getElementById('valGlobalProfitPersen').innerText = globalProfitPersen;
             document.getElementById('valGlobalProfitNominal').innerText = formatRupiah(globalProfitNominal);
-            
+
             document.getElementById('grandTotal').innerText = formatRupiah(finalGrandTotal);
         }
+
+        /* --- Item --- */
         function tambahItem(qtyVal = 1, namaVal = "", modalVal = "", hargaVal = "", ketVal = "") {
             urutanItem++;
             let container = document.getElementById('containerBarang');
@@ -228,56 +284,66 @@
             div.className = 'item-card';
             div.dataset.profit = 0;
             div.dataset.total = 0;
-            
+
             div.innerHTML = `
-                <h4>Item #${urutanItem} <button class="btn-danger" onclick="hapusItem(this)">Hapus</button></h4>
+                <h4>Item #<span class="item-no">${urutanItem}</span> <button class="btn-danger" onclick="hapusItem(this)">Hapus</button></h4>
                 <div class="form-group">
                     <label>Deskripsi Barang / Jasa:</label>
-                    <input type="text" class="nama_barang" placeholder="Masukkan nama barang atau jasa" value="${namaVal}">
+                    <input type="text" class="nama_barang" placeholder="Masukkan nama barang atau jasa" value="${escapeHtml(namaVal)}">
                 </div>
                 <div class="form-group">
                     <label>Keterangan Tambahan:</label>
-                    <input type="text" class="keterangan" placeholder="Contoh: Garansi 1 Tahun" value="${ketVal}">
+                    <input type="text" class="keterangan" placeholder="Contoh: Garansi 1 Tahun" value="${escapeHtml(ketVal)}">
                 </div>
                 <div style="display: flex; gap: 10px;">
                     <div class="form-group" style="flex: 1;">
                         <label>Qty:</label>
-                        <input type="number" class="qty" value="${qtyVal}" min="1" oninput="hitungItem(this)">
+                        <input type="number" class="qty" value="${escapeHtml(qtyVal)}" min="1" oninput="hitungItem(this)">
                     </div>
                     <div class="form-group" style="flex: 2;">
                         <label>Modal (Rp):</label>
-                        <input type="text" class="modal" placeholder="0" value="${modalVal}" oninput="formatInputUang(this); hitungItem(this)">
+                        <input type="text" class="modal" placeholder="0" value="${escapeHtml(modalVal)}" oninput="formatInputUang(this); hitungItem(this)">
                     </div>
                 </div>
                 <div class="form-group">
                     <label>Harga Jual Satuan Asli (Rp):</label>
-                    <input type="text" class="harga_jual" placeholder="0" value="${hargaVal}" oninput="formatInputUang(this); hitungItem(this)">
+                    <input type="text" class="harga_jual" placeholder="0" value="${escapeHtml(hargaVal)}" oninput="formatInputUang(this); hitungItem(this)">
                 </div>
                 <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
-                <div class="result-text col-profit">Profit Item: <span class="profit-val profit-text">0</span></div>
+                <div class="result-text col-profit">Profit Item: Rp <span class="profit-val profit-text">0</span></div>
                 <div class="result-text">Total Asli: Rp <span class="total-val">0</span></div>
             `;
             container.appendChild(div);
-            
+
             let modalInput = div.querySelector('.modal');
             let hargaInput = div.querySelector('.harga_jual');
             if (modalVal) formatInputUang(modalInput);
             if (hargaVal) formatInputUang(hargaInput);
             if (!profitTampil) div.querySelector('.col-profit').classList.add('hidden');
             hitungItem(div.querySelector('.qty'));
+            simpanDraft();
+        }
+        function renumberItems() {
+            document.querySelectorAll('#containerBarang .item-card .item-no').forEach((el, i) => {
+                el.textContent = i + 1;
+            });
         }
         function hapusItem(elemen) {
             elemen.closest('.item-card').remove();
-            hitungGrandTotal(); 
+            renumberItems();
+            hitungGrandTotal();
+            simpanDraft();
         }
         function toggleProfit() {
             profitTampil = !profitTampil;
-            let elemenProfit = document.querySelectorAll('.col-profit');
-            elemenProfit.forEach(el => {
+            document.querySelectorAll('.col-profit').forEach(el => {
                 if (profitTampil) el.classList.remove('hidden');
                 else el.classList.add('hidden');
             });
+            simpanDraft();
         }
+
+        /* --- Preview / Cetak --- */
         function buatPreview(tipe) {
             document.getElementById('mainEditor').classList.add('hidden');
             document.getElementById('previewArea').classList.remove('hidden');
@@ -286,13 +352,15 @@
             let kota = document.getElementById('kota').value || "Kota";
             let judul = document.getElementById('judul').value || "-";
             let nama = document.getElementById('nama').value || "-";
-            
+
             let tglInput = document.getElementById('tanggal').value;
             let tglFormat = "-";
-            if(tglInput) {
-                let d = new Date(tglInput);
-                let options = { day: 'numeric', month: 'long', year: 'numeric' };
-                tglFormat = d.toLocaleDateString('id-ID', options);
+            if (tglInput) {
+                let d = new Date(tglInput + 'T00:00:00');
+                if (!isNaN(d)) {
+                    let options = { day: 'numeric', month: 'long', year: 'numeric' };
+                    tglFormat = d.toLocaleDateString('id-ID', options);
+                }
             }
             document.getElementById('prevPerusahaan').innerText = perusahaan;
             document.getElementById('prevPerusahaanBawah').innerText = perusahaan;
@@ -301,8 +369,27 @@
             document.getElementById('prevNama').innerText = nama;
             document.getElementById('prevTanggal').innerText = tglFormat;
             document.getElementById('prevTanggalBawah').innerText = tglFormat;
+
+            let nomorDok = document.getElementById('nomorDok').value.trim();
+            let wrapNomor = document.getElementById('prevNomorWrap');
+            if (nomorDok) {
+                wrapNomor.classList.remove('hidden');
+                document.getElementById('prevNomor').innerText = nomorDok;
+            } else {
+                wrapNomor.classList.add('hidden');
+            }
+
+            let catatan = document.getElementById('catatan').value.trim();
+            let wrapCatatan = document.getElementById('prevCatatanWrap');
+            if (catatan) {
+                wrapCatatan.classList.remove('hidden');
+                document.getElementById('prevCatatan').innerText = catatan;
+            } else {
+                wrapCatatan.classList.add('hidden');
+            }
+
             let isDetail = tipe.includes('detail') || tipe === 'internal';
-            
+
             if (tipe === 'internal') {
                 document.getElementById('prevTipeJudul').innerText = "LAPORAN INTERNAL";
             } else if (tipe.includes('penawaran')) {
@@ -313,16 +400,23 @@
             let tempatTabel = document.getElementById('tempatTabelPreview');
             let tabelTotal = document.getElementById('tabelTotalPreview');
             let cards = document.querySelectorAll('#containerBarang .item-card');
-            
-            // LOGIKA BARU UNTUK KLIEN (Menyembunyikan Profit Global ke dalam Harga)
+
+            if (cards.length === 0) {
+                tempatTabel.innerHTML = '<p class="preview-empty">Belum ada item untuk ditampilkan.</p>';
+                tabelTotal.innerHTML = '';
+                return;
+            }
+
+            // LOGIKA UNTUK KLIEN (Menyembunyikan Profit Global ke dalam Harga)
             let globalProfitPersen = parseFloat(document.getElementById('inputGlobalProfit').value) || 0;
+            if (globalProfitPersen < 0) globalProfitPersen = 0;
             let pengaliMarkup = 1 + (globalProfitPersen / 100);
             if (tipe === 'internal') {
                 // Internal: Tetap Transparan Tampilkan Angka Asli
                 let subTotalAsli = 0, grandProfitItem = 0;
                 let htmlTabel = `<table class="preview-table">
                     <thead><tr><th class="text-center">No</th><th>Deskripsi</th><th class="text-center">Qty</th><th class="text-right">Modal</th><th class="text-right">Harga Jual Asli</th><th class="text-right">Profit</th><th class="text-right">Total Asli</th></tr></thead><tbody>`;
-                
+
                 cards.forEach((card, index) => {
                     let qty = card.querySelector('.qty').value;
                     let namaBarang = card.querySelector('.nama_barang').value;
@@ -330,15 +424,15 @@
                     let hargaJual = unformatUang(card.querySelector('.harga_jual').value);
                     let profit = parseFloat(card.dataset.profit) || 0;
                     let total = parseFloat(card.dataset.total) || 0;
-                    
+
                     subTotalAsli += total; grandProfitItem += profit;
-                    htmlTabel += `<tr><td class="text-center">${index + 1}</td><td>${namaBarang}</td><td class="text-center">${qty}</td>
+                    htmlTabel += `<tr><td class="text-center">${index + 1}</td><td>${escapeHtml(namaBarang)}</td><td class="text-center">${escapeHtml(qty)}</td>
                         <td class="text-right">${formatRupiah(modal)}</td><td class="text-right">${formatRupiah(hargaJual)}</td>
                         <td class="text-right" style="color:green;">${formatRupiah(profit)}</td><td class="text-right">${formatRupiah(total)}</td></tr>`;
                 });
                 htmlTabel += `</tbody></table>`;
                 tempatTabel.innerHTML = htmlTabel;
-                let globalProfitNominal = subTotalAsli * (globalProfitPersen / 100);
+                let globalProfitNominal = Math.round(subTotalAsli * (globalProfitPersen / 100));
                 let finalGrandTotal = subTotalAsli + globalProfitNominal;
                 let totalProfitKeseluruhan = grandProfitItem + globalProfitNominal;
                 tabelTotal.innerHTML = `
@@ -356,27 +450,26 @@
                             <th class="text-center" style="width: 60px;">Qty</th>
                             <th>Deskripsi Barang / Jasa</th>
                             <th>Keterangan</th>`;
-                
+
                 if (isDetail) { htmlTabel += `<th class="text-right">Harga Satuan</th><th class="text-right">Total</th>`; }
                 htmlTabel += `</tr></thead><tbody>`;
-                
+
                 cards.forEach((card, index) => {
                     let qty = parseFloat(card.querySelector('.qty').value) || 0;
                     let namaBarang = card.querySelector('.nama_barang').value;
                     let keterangan = card.querySelector('.keterangan').value;
-                    
+
                     // Harga & Total dikalikan langsung dengan markup
                     let hargaJualAsli = unformatUang(card.querySelector('.harga_jual').value);
-                    let totalAsli = parseFloat(card.dataset.total) || 0;
-                    
+
                     let hargaJualMarkup = Math.round(hargaJualAsli * pengaliMarkup);
-                    let totalMarkup = Math.round(totalAsli * pengaliMarkup);
-                    
+                    let totalMarkup = hargaJualMarkup * qty;
+
                     grandTotalMarkup += totalMarkup;
                     htmlTabel += `<tr>
-                        <td class="text-center">${index + 1}</td><td class="text-center">${qty}</td>
-                        <td>${namaBarang}</td><td>${keterangan}</td>`;
-                        
+                        <td class="text-center">${index + 1}</td><td class="text-center">${escapeHtml(qty)}</td>
+                        <td>${escapeHtml(namaBarang)}</td><td>${escapeHtml(keterangan)}</td>`;
+
                     if (isDetail) { htmlTabel += `<td class="text-right">${formatRupiah(hargaJualMarkup)}</td><td class="text-right">${formatRupiah(totalMarkup)}</td>`; }
                     htmlTabel += `</tr>`;
                 });
@@ -393,16 +486,62 @@
             document.getElementById('previewArea').classList.add('hidden');
             document.getElementById('mainEditor').classList.remove('hidden');
         }
-        function exportKeCSV() {
+
+        /* --- CSV --- */
+        function csvEscape(v) {
+            const s = String(v == null ? '' : v);
+            if (/[;"\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+            return s;
+        }
+        function csvLine(arr) {
+            return arr.map(csvEscape).join(';');
+        }
+        function parseCsv(text) {
+            const rows = [];
+            let row = [], cur = '', inQuote = false;
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                if (inQuote) {
+                    if (ch === '"') {
+                        if (text[i + 1] === '"') { cur += '"'; i++; }
+                        else inQuote = false;
+                    } else {
+                        cur += ch;
+                    }
+                } else if (ch === '"') {
+                    inQuote = true;
+                } else if (ch === ';') {
+                    row.push(cur); cur = '';
+                } else if (ch === '\n') {
+                    row.push(cur); rows.push(row); row = []; cur = '';
+                } else if (ch !== '\r') {
+                    cur += ch;
+                }
+            }
+            if (cur !== '' || row.length > 0) { row.push(cur); rows.push(row); }
+            return rows;
+        }
+        function susunCSV() {
             let perusahaan = document.getElementById('perusahaan').value || "";
             let kota = document.getElementById('kota').value || "";
             let judul = document.getElementById('judul').value || "";
             let nama = document.getElementById('nama').value || "";
             let tanggal = document.getElementById('tanggal').value || "";
+            let nomorDok = document.getElementById('nomorDok').value || "";
+            let catatan = document.getElementById('catatan').value || "";
             let globalProfit = document.getElementById('inputGlobalProfit').value || "0";
-            let csv = `Perusahaan:;${perusahaan}\nKota:;${kota}\nJudul:;${judul}\nNama:;${nama}\nTanggal:;${tanggal}\nGlobalProfit(%):;${globalProfit}\n\n`;
+            let csv = '\uFEFF';
+            csv += csvLine(['Perusahaan:', perusahaan]) + '\n';
+            csv += csvLine(['Kota:', kota]) + '\n';
+            csv += csvLine(['Judul:', judul]) + '\n';
+            csv += csvLine(['Nama:', nama]) + '\n';
+            csv += csvLine(['Tanggal:', tanggal]) + '\n';
+            csv += csvLine(['NomorDokumen:', nomorDok]) + '\n';
+            csv += csvLine(['GlobalProfit(%):', globalProfit]) + '\n';
+            csv += csvLine(['Catatan:', catatan]) + '\n';
+            csv += '\n';
             let header = ["Qty", "Nama Barang", "Modal", "Harga Jual Satuan Asli", "Profit Item", "Total Harga Asli", "Keterangan"];
-            csv += header.join(";") + "\n";
+            csv += csvLine(header) + '\n';
             let cards = document.querySelectorAll('#containerBarang .item-card');
             let subTotal = 0, grandProfitItem = 0;
             cards.forEach(card => {
@@ -413,64 +552,161 @@
                 let hargaJual = unformatUang(card.querySelector('.harga_jual').value);
                 let total = parseFloat(card.dataset.total) || 0;
                 let profit = parseFloat(card.dataset.profit) || 0;
-                
+
                 subTotal += total; grandProfitItem += profit;
-                csv += [qty, namaBarang, modal, hargaJual, profit, total, keterangan].join(";") + "\n";
+                csv += csvLine([qty, namaBarang, modal, hargaJual, profit, total, keterangan]) + '\n';
             });
-            let globalProfitNominal = subTotal * (parseFloat(globalProfit) / 100);
+            let globalProfitNominal = Math.round(subTotal * (parseFloat(globalProfit) / 100));
             let finalGrandTotal = subTotal + globalProfitNominal;
-            csv += "\n;;;;Total Profit Item:;" + grandProfitItem + ";\n";
-            csv += ";;;;Subtotal Asli:;" + subTotal + ";\n";
-            csv += ";;;;Profit Global Nominal:;" + globalProfitNominal + ";\n";
-            csv += ";;;;GRAND TOTAL AKHIR:;" + finalGrandTotal + ";\n";
+            csv += csvLine(['', '', '', '', 'Total Profit Item:', grandProfitItem, '']) + '\n';
+            csv += csvLine(['', '', '', '', 'Subtotal Asli:', subTotal, '']) + '\n';
+            csv += csvLine(['', '', '', '', 'Profit Global Nominal:', globalProfitNominal, '']) + '\n';
+            csv += csvLine(['', '', '', '', 'GRAND TOTAL AKHIR:', finalGrandTotal, '']) + '\n';
+            return csv;
+        }
+        function exportKeCSV() {
+            let csv = susunCSV();
             let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            let link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
+            let link = document.createElement('a');
+            let url = URL.createObjectURL(blob);
+            link.href = url;
+            let nama = document.getElementById('nama').value;
             let namaFile = nama ? nama.replace(/\s+/g, '_') : "Data";
             link.download = `Dokumen_${namaFile}.csv`;
             link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+        function terapkanCSV(text) {
+            if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+            let rows = parseCsv(text).filter(r => r.some(c => c.trim() !== ''));
+            let dataStartIndex = 0;
+            let ketemuHeader = false;
+            for (let i = 0; i < rows.length; i++) {
+                let c = rows[i];
+                let key = (c[0] || '').trim();
+                if (key === "Perusahaan:") document.getElementById('perusahaan').value = c[1] || "";
+                else if (key === "Kota:") document.getElementById('kota').value = c[1] || "";
+                else if (key === "Judul:") document.getElementById('judul').value = c[1] || "";
+                else if (key === "Nama:") document.getElementById('nama').value = c[1] || "";
+                else if (key === "Tanggal:") document.getElementById('tanggal').value = c[1] || "";
+                else if (key === "NomorDokumen:") document.getElementById('nomorDok').value = c[1] || "";
+                else if (key === "Catatan:") document.getElementById('catatan').value = c[1] || "";
+                else if (key === "GlobalProfit(%):") document.getElementById('inputGlobalProfit').value = c[1] || "0";
+                else if (key === "Qty" && (c[1] || '').trim() === "Nama Barang") { dataStartIndex = i + 1; ketemuHeader = true; break; }
+            }
+            if (!ketemuHeader) return false;
+
+            document.getElementById('containerBarang').innerHTML = '';
+            urutanItem = 0;
+            let barisRingkasan = ["Total Profit Item:", "GRAND TOTAL:", "Total Profit:", "Subtotal Asli:", "Profit Global Nominal:", "GRAND TOTAL AKHIR:"];
+            for (let i = dataStartIndex; i < rows.length; i++) {
+                let c = rows[i];
+                let kolom4 = (c[4] || '').trim();
+                if (barisRingkasan.includes(kolom4)) break;
+                if (c.length >= 4 && (c[0] || '').trim() !== '') {
+                    let ketVal = c.length >= 7 ? c[6] : "";
+                    tambahItem((c[0] || '').trim(), c[1] || '', (c[2] || '').trim(), (c[3] || '').trim(), ketVal);
+                }
+            }
+            hitungGrandTotal();
+            simpanDraft();
+            return true;
         }
         function importCSV(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(e) {
-                const lines = e.target.result.split('\n').map(line => line.trim()).filter(line => line !== '');
-                let dataStartIndex = 0;
-                for (let i = 0; i < lines.length; i++) {
-                    let columns = lines[i].split(';');
-                    if (columns[0] === "Perusahaan:") document.getElementById('perusahaan').value = columns[1] || "";
-                    else if (columns[0] === "Kota:") document.getElementById('kota').value = columns[1] || "";
-                    else if (columns[0] === "Judul:") document.getElementById('judul').value = columns[1] || "";
-                    else if (columns[0] === "Nama:") document.getElementById('nama').value = columns[1] || "";
-                    else if (columns[0] === "Tanggal:") document.getElementById('tanggal').value = columns[1] || "";
-                    else if (columns[0] === "GlobalProfit(%):") {
-                        document.getElementById('inputGlobalProfit').value = columns[1] || "0";
-                    }
-                    else if (columns[0] === "Qty" && columns[1] === "Nama Barang") { dataStartIndex = i + 1; break; }
-                }
-                document.getElementById('containerBarang').innerHTML = '';
-                urutanItem = 0;
-                for (let i = dataStartIndex; i < lines.length; i++) {
-                    let columns = lines[i].split(';');
-                    if (columns.length > 4 && (columns[4] === "Total Profit Item:" || columns[4] === "GRAND TOTAL:" || columns[4] === "Total Profit:")) break;
-                    
-                    if (columns.length >= 4) {
-                        let ketVal = columns.length >= 7 ? columns[6] : "";
-                        tambahItem(columns[0], columns[1], columns[2], columns[3], ketVal);
-                    }
-                }
-                
-                hitungGrandTotal();
+            reader.onload = function (e) {
+                let ok = terapkanCSV(String(e.target.result || ''));
                 document.getElementById('fileUpload').value = "";
+                if (ok) alert('Data CSV berhasil dimuat.');
+                else alert('Format CSV tidak dikenali. Gunakan file hasil "Save Data (CSV)" dari aplikasi ini.');
             };
             reader.readAsText(file);
         }
-        window.onload = () => {
-            document.getElementById('tanggal').valueAsDate = new Date();
-            tambahItem(); 
-        };
+
+        /* --- Draft otomatis (localStorage) --- */
+        function ambilState() {
+            const items = Array.from(document.querySelectorAll('#containerBarang .item-card')).map(card => ({
+                qty: card.querySelector('.qty').value,
+                nama: card.querySelector('.nama_barang').value,
+                modal: card.querySelector('.modal').value,
+                harga: card.querySelector('.harga_jual').value,
+                ket: card.querySelector('.keterangan').value
+            }));
+            return {
+                perusahaan: document.getElementById('perusahaan').value,
+                kota: document.getElementById('kota').value,
+                judul: document.getElementById('judul').value,
+                nama: document.getElementById('nama').value,
+                tanggal: document.getElementById('tanggal').value,
+                nomorDok: document.getElementById('nomorDok').value,
+                catatan: document.getElementById('catatan').value,
+                globalProfit: document.getElementById('inputGlobalProfit').value,
+                profitTampil: profitTampil,
+                items: items
+            };
+        }
+        function simpanDraft() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ambilState())); } catch (e) { /* abaikan */ }
+        }
+        function muatDraft() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return null;
+                const s = JSON.parse(raw);
+                return (s && Array.isArray(s.items)) ? s : null;
+            } catch (e) { return null; }
+        }
+        function terapkanState(s) {
+            document.getElementById('perusahaan').value = s.perusahaan || '';
+            document.getElementById('kota').value = s.kota || '';
+            document.getElementById('judul').value = s.judul || '';
+            document.getElementById('nama').value = s.nama || '';
+            document.getElementById('tanggal').value = s.tanggal || '';
+            document.getElementById('nomorDok').value = s.nomorDok || '';
+            document.getElementById('catatan').value = s.catatan || '';
+            document.getElementById('inputGlobalProfit').value = (s.globalProfit === '' || s.globalProfit == null) ? '0' : s.globalProfit;
+            profitTampil = s.profitTampil !== false;
+            document.getElementById('containerBarang').innerHTML = '';
+            urutanItem = 0;
+            (s.items || []).forEach(it => tambahItem(it.qty, it.nama, it.modal, it.harga, it.ket));
+            if (!s.items || s.items.length === 0) tambahItem();
+            document.querySelectorAll('.col-profit').forEach(el => {
+                if (profitTampil) el.classList.remove('hidden');
+                else el.classList.add('hidden');
+            });
+            hitungGrandTotal();
+        }
+        function resetSemua() {
+            if (!confirm('Hapus semua data di formulir dan draft tersimpan?')) return;
+            try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* abaikan */ }
+            document.getElementById('perusahaan').value = 'ECOM';
+            document.getElementById('kota').value = 'Pontianak';
+            document.getElementById('nama').value = '';
+            document.getElementById('judul').value = '';
+            document.getElementById('nomorDok').value = '';
+            document.getElementById('catatan').value = '';
+            document.getElementById('tanggal').value = tanggalHariIni();
+            document.getElementById('inputGlobalProfit').value = '0';
+            document.getElementById('containerBarang').innerHTML = '';
+            urutanItem = 0;
+            profitTampil = true;
+            tambahItem();
+            hitungGrandTotal();
+            simpanDraft();
+        }
+
+        window.addEventListener('load', () => {
+            document.getElementById('mainEditor').addEventListener('input', simpanDraft);
+            const draft = muatDraft();
+            if (draft) {
+                terapkanState(draft);
+            } else {
+                document.getElementById('tanggal').value = tanggalHariIni();
+                tambahItem();
+            }
+        });
     </script>
 </body>
 </html>
-Displaying kalkulator Bisnis v10.html.
