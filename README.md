@@ -43,3 +43,4 @@ Aplikasi web untuk memudahkan menghitung penjualan — cukup buka satu file (`in
 - Nomor item dirapikan ulang setelah item dihapus
 - Fitur baru: draft otomatis (localStorage), reset data, No. Dokumen, Catatan/Info Pembayaran, Total Potensi Profit
 - Perbaikan tampilan di layar kecil & hasil cetak
+- Desain ulang dokumen Penawaran, Invoice & Laporan Internal: kop dokumen dengan badge judul berwarna (biru = penawaran, oranye = invoice, abu = internal), blok klien, tabel rapi dengan zona warna & baris belang, kotak grand total yang menonjol, blok catatan, dan area tanda tangan

@@ -46,43 +46,78 @@
         .action-buttons .btn { margin-bottom: 0; font-size: 14px;}
         .hint-text { font-size: 0.85em; color: #6c757d; margin: 8px 0 0 0; }
 
-        /* --- Gaya Area Preview / Laporan --- */
-        #previewArea { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); min-height: 80vh; }
-        .preview-header { text-align: center; border-bottom: 3px solid #333; margin-bottom: 20px; padding-bottom: 10px; }
-        .preview-header h2 { margin: 0; color: #333; text-transform: uppercase; letter-spacing: 2px; font-size: 28px;}
+        /* --- Gaya Area Preview / Dokumen --- */
+        #previewArea {
+            background: white; padding: 36px 42px; border-radius: 12px;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14); min-height: 80vh;
+            border-top: 8px solid var(--accent);
+            --accent: #2563eb; --accent-dark: #1e3a8a; --accent-soft: #eff6ff;
+        }
+        #previewArea.doc-penawaran { --accent: #2563eb; --accent-dark: #1e3a8a; --accent-soft: #eff6ff; }
+        #previewArea.doc-invoice  { --accent: #ea580c; --accent-dark: #9a3412; --accent-soft: #fff7ed; }
+        #previewArea.doc-internal { --accent: #334155; --accent-dark: #0f172a; --accent-soft: #f1f5f9; }
 
-        .preview-info-container { display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 15px; }
-        .preview-info-box { width: 48%; }
+        /* Kepala dokumen */
+        .doc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; border-bottom: 2px solid #e5e7eb; padding-bottom: 20px; margin-bottom: 24px; }
+        .doc-company { font-size: 26px; font-weight: 800; color: #111827; letter-spacing: 0.5px; line-height: 1.15; }
+        .doc-city { font-size: 13px; color: #6b7280; margin-top: 2px; }
+        .doc-head-right { text-align: right; }
+        .doc-title { display: inline-block; background: var(--accent); color: #fff; font-weight: 800; letter-spacing: 2px; font-size: 15px; padding: 8px 16px; border-radius: 6px; text-transform: uppercase; margin-bottom: 10px; }
+        .doc-meta { font-size: 13px; color: #4b5563; margin-top: 3px; }
+        .doc-meta strong { color: #111827; }
 
-        #tempatTabelPreview { overflow-x: auto; }
-        .preview-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 14px;}
-        .preview-table th, .preview-table td { border: 1px solid #ddd; padding: 10px; text-align: left; }
-        .preview-table th { background-color: #f8f9fa; font-weight: bold; }
-        .preview-table .text-right { text-align: right; }
+        /* Blok klien */
+        .doc-party { margin-bottom: 24px; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; padding: 12px 18px; }
+        .party-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #6b7280; font-weight: 700; }
+        .party-name { font-size: 18px; font-weight: 800; color: #111827; margin: 2px 0; }
+        .party-topic { font-size: 14px; color: #374151; }
+
+        /* Tabel */
+        #tempatTabelPreview { overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 22px; }
+        .preview-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        .preview-table th { background: var(--accent-soft); color: var(--accent-dark); text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.6px; padding: 12px; border-bottom: 2px solid var(--accent); text-align: left; white-space: nowrap; }
+        .preview-table td { padding: 12px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+        .preview-table tbody tr:nth-child(even) td { background: #fafafa; }
+        .preview-table tbody tr:last-child td { border-bottom: none; }
+        .preview-table .text-right { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .preview-table .text-center { text-align: center; }
 
-        .preview-notes { margin-top: 30px; padding: 12px 15px; background: #f8f9fa; border-left: 4px solid #0d6efd; border-radius: 4px; font-size: 14px; white-space: pre-line; }
-        .preview-notes strong { display: block; margin-bottom: 4px; }
+        /* Catatan */
+        .preview-notes { margin-top: 26px; padding: 12px 16px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 13.5px; color: #374151; white-space: pre-line; }
+        .preview-notes strong { display: block; margin-bottom: 4px; color: var(--accent-dark); text-transform: uppercase; font-size: 11px; letter-spacing: 1px; }
 
-        .preview-total { margin-top: 20px; display: flex; justify-content: flex-end; }
-        .preview-total table { width: 350px; font-size: 16px; font-weight: bold; border-collapse: collapse;}
-        .preview-total td { padding: 10px; border-bottom: 1px solid #ddd;}
-        .preview-total .highlight { background-color: #f0f2f5; color: #d9534f; }
+        /* Total */
+        .preview-total { margin-top: 18px; display: flex; justify-content: flex-end; }
+        .preview-total table { width: 360px; max-width: 100%; font-size: 14px; border-collapse: collapse; }
+        .preview-total td { padding: 9px 12px; border-bottom: 1px solid #e5e7eb; color: #374151; }
+        .preview-total td.text-right { font-weight: 700; color: #111827; }
+        .preview-total tr.highlight td { background: var(--accent-soft); color: var(--accent-dark); border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); font-size: 17px; font-weight: 800; padding: 14px 12px; }
+
+        /* Tanda tangan */
+        .doc-sign { margin-top: 50px; text-align: right; font-size: 14px; color: #374151; }
+        .sign-place { margin: 0; }
+        .sign-greet { margin: 2px 0 0 0; }
+        .sign-space { height: 70px; }
+        .sign-name { margin: 0; font-size: 15px; color: #111827; }
+        .sign-name strong { border-bottom: 1px solid #9ca3af; padding: 0 10px 4px; }
 
         .preview-empty { text-align: center; color: #777; padding: 25px 0; }
 
         @media (max-width: 520px) {
-            .preview-info-container { flex-direction: column; gap: 12px; }
-            .preview-info-box { width: 100% !important; }
-            .preview-info-box:last-child { border-left: none !important; padding-left: 0 !important; text-align: left !important; }
-            #previewArea { padding: 15px; }
+            #previewArea { padding: 20px 16px; }
+            .doc-head { flex-direction: column; }
+            .doc-head-right { text-align: left; }
+            .doc-company { font-size: 22px; }
             .preview-total table { width: 100%; }
         }
 
+        @page { margin: 12mm; }
         @media print {
             body { background-color: white; padding: 0; margin: 0; max-width: 100%; }
             #mainEditor, .no-print { display: none !important; }
-            #previewArea { box-shadow: none; padding: 0; width: 100%; border: none;}
+            #previewArea { box-shadow: none; padding: 0; width: 100%; border-radius: 0; min-height: 0; border-left: none; border-right: none; border-bottom: none; }
+            #tempatTabelPreview { overflow: visible; }
+            .doc-party, .doc-head, .preview-table tr, .preview-total tr, .preview-notes, .doc-sign { page-break-inside: avoid; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
@@ -169,26 +204,29 @@
         <br><br>
     </div>
     <div id="previewArea" class="hidden">
-        <div class="no-print action-buttons" style="margin-bottom: 30px;">
+        <div class="no-print action-buttons" style="margin-bottom: 28px;">
             <button class="btn btn-secondary" onclick="tutupPreview()" style="flex: 1;">⬅️ Kembali Edit</button>
             <button class="btn btn-success" onclick="window.print()" style="flex: 2;">🖨️ Cetak / Save to PDF</button>
         </div>
-        <div class="preview-header">
-            <h2 id="prevTipeJudul">DOKUMEN</h2>
-        </div>
-        <div class="preview-info-container">
-            <div class="preview-info-box">
-                <p style="margin:0 0 5px 0; color:#555;">Kepada Yth:</p>
-                <h3 style="margin:0 0 5px 0; color:#000;" id="prevNama">-</h3>
-                <p style="margin:0;">Perihal: <strong id="prevJudul">-</strong></p>
-                <p style="margin:5px 0 0 0;" id="prevNomorWrap" class="hidden">No. Dokumen: <strong id="prevNomor">-</strong></p>
+
+        <div class="doc-head">
+            <div class="doc-head-left">
+                <div class="doc-company" id="prevPerusahaan">-</div>
+                <div class="doc-city" id="prevKota">-</div>
             </div>
-            <div class="preview-info-box" style="text-align: right; border-left: 2px solid #eee; padding-left: 15px;">
-                <p style="margin:0 0 5px 0; color:#555;">Diterbitkan Oleh:</p>
-                <h3 style="margin:0 0 5px 0; color:#000;" id="prevPerusahaan">-</h3>
-                <p style="margin:0;">Tanggal: <strong id="prevTanggal">-</strong></p>
+            <div class="doc-head-right">
+                <div class="doc-title" id="prevTipeJudul">DOKUMEN</div>
+                <div class="doc-meta hidden" id="prevNomorWrap">No. Dokumen: <strong id="prevNomor">-</strong></div>
+                <div class="doc-meta">Tanggal: <strong id="prevTanggal">-</strong></div>
             </div>
         </div>
+
+        <div class="doc-party">
+            <div class="party-label">Kepada Yth:</div>
+            <div class="party-name" id="prevNama">-</div>
+            <div class="party-topic">Perihal: <strong id="prevJudul">-</strong></div>
+        </div>
+
         <div id="tempatTabelPreview"></div>
         <div class="preview-total">
             <table id="tabelTotalPreview">
@@ -200,10 +238,11 @@
             <div id="prevCatatan"></div>
         </div>
 
-        <div style="margin-top: 60px; text-align: right; font-size: 15px;">
-            <p style="margin:0;"><span id="prevKotaBawah"></span>, <span id="prevTanggalBawah"></span></p>
-            <p style="margin:0 0 80px 0;">Hormat Kami,</p>
-            <p style="margin:0;"><strong><span id="prevPerusahaanBawah"></span></strong></p>
+        <div class="doc-sign">
+            <p class="sign-place"><span id="prevKotaBawah"></span>, <span id="prevTanggalBawah"></span></p>
+            <p class="sign-greet">Hormat Kami,</p>
+            <div class="sign-space"></div>
+            <p class="sign-name"><strong><span id="prevPerusahaanBawah"></span></strong></p>
         </div>
     </div>
     <script>
@@ -364,6 +403,7 @@
             }
             document.getElementById('prevPerusahaan').innerText = perusahaan;
             document.getElementById('prevPerusahaanBawah').innerText = perusahaan;
+            document.getElementById('prevKota').innerText = kota;
             document.getElementById('prevKotaBawah').innerText = kota;
             document.getElementById('prevJudul').innerText = judul;
             document.getElementById('prevNama').innerText = nama;
@@ -397,6 +437,11 @@
             } else if (tipe.includes('invoice')) {
                 document.getElementById('prevTipeJudul').innerText = "INVOICE";
             }
+            let previewArea = document.getElementById('previewArea');
+            previewArea.classList.remove('doc-penawaran', 'doc-invoice', 'doc-internal');
+            if (tipe === 'internal') previewArea.classList.add('doc-internal');
+            else if (tipe.includes('penawaran')) previewArea.classList.add('doc-penawaran');
+            else previewArea.classList.add('doc-invoice');
             let tempatTabel = document.getElementById('tempatTabelPreview');
             let tabelTotal = document.getElementById('tabelTotalPreview');
             let cards = document.querySelectorAll('#containerBarang .item-card');
